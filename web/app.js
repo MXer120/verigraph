@@ -22,7 +22,20 @@
     await executeRun();
   }
 
+  function setBrowserNativePill() {
+    $("runtimeLabel").textContent = "Browser Native";
+    $("runtimePill").className = "pill pill-info";
+    $("runtimePill").querySelector(".dot").className = "dot dot-blue";
+  }
+
   async function detectBackend() {
+    const backendMeta = document.querySelector('meta[name="verigraph-backend"]');
+    const explicitApi = new URLSearchParams(window.location.search).get("api");
+    if ((!backendMeta || backendMeta.content !== "python") && explicitApi !== "1") {
+      usePythonBackend = false;
+      setBrowserNativePill();
+      return;
+    }
     try {
       const resp = await fetch("/api/health", { cache: "no-store" });
       if (resp.ok) {
@@ -39,11 +52,12 @@
               if (bd && bd.overall) benchmarkData = bd;
             }
           } catch (_) {}
+          return;
         }
       }
-    } catch (_) {
-      usePythonBackend = false;
-    }
+    } catch (_) {}
+    usePythonBackend = false;
+    setBrowserNativePill();
   }
 
   function populateScenarios() {
@@ -97,26 +111,31 @@
 
   async function runSingle(params) {
     if (usePythonBackend) {
-      const resp = await fetch("/api/run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(params),
-      });
-      if (resp.ok) {
-        const res = await resp.json();
-        // Also compute counterfactual curve in-browser for visual overlay
-        const sc = res.scenario;
-        const sel = res.blackboard.selected_hypothesis;
-        if (sel && sc) {
-          const postM = window.VeriGraphEngine.simulateClusterMetrics(
-            window.VeriGraphEngine.applyAction(sc.services, sel.proposed_action),
-            sc.edges,
-            60,
-            7
-          );
-          res.post_patch_series = postM[sc.alert_service].p99_latency_ms;
+      try {
+        const resp = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(params),
+        });
+        if (resp.ok) {
+          const res = await resp.json();
+          // Also compute counterfactual curve in-browser for visual overlay
+          const sc = res.scenario;
+          const sel = res.blackboard.selected_hypothesis;
+          if (sel && sc) {
+            const postM = window.VeriGraphEngine.simulateClusterMetrics(
+              window.VeriGraphEngine.applyAction(sc.services, sel.proposed_action),
+              sc.edges,
+              60,
+              7
+            );
+            res.post_patch_series = postM[sc.alert_service].p99_latency_ms;
+          }
+          return res;
         }
-        return res;
+      } catch (_) {
+        usePythonBackend = false;
+        setBrowserNativePill();
       }
     }
     const base = window.VeriGraphEngine.SCENARIOS.find((s) => s.scenario_id === params.scenario_id);
@@ -170,22 +189,30 @@
       inject_unsafe_action: $("toggleUnsafe").checked,
       seed: 42,
     };
-    let res;
+    let res = null;
     if (usePythonBackend) {
-      const r = await fetch("/api/run/custom", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      res = await r.json();
-      const sel = res.blackboard.selected_hypothesis;
-      if (sel && res.scenario) {
-        res.post_patch_series = window.VeriGraphEngine.simulateClusterMetrics(
-          window.VeriGraphEngine.applyAction(res.scenario.services, sel.proposed_action),
-          res.scenario.edges, 60, 7
-        )[res.scenario.alert_service].p99_latency_ms;
+      try {
+        const r = await fetch("/api/run/custom", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (r.ok) {
+          res = await r.json();
+          const sel = res.blackboard.selected_hypothesis;
+          if (sel && res.scenario) {
+            res.post_patch_series = window.VeriGraphEngine.simulateClusterMetrics(
+              window.VeriGraphEngine.applyAction(res.scenario.services, sel.proposed_action),
+              res.scenario.edges, 60, 7
+            )[res.scenario.alert_service].p99_latency_ms;
+          }
+        }
+      } catch (_) {
+        usePythonBackend = false;
+        setBrowserNativePill();
       }
-    } else {
+    }
+    if (!res) {
       const base = window.VeriGraphEngine.buildCustomBase(payload);
       res = window.VeriGraphEngine.run(base, payload);
     }

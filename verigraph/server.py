@@ -97,6 +97,12 @@ def make_handler(store: CheckpointStore):
                 return
             ctype, _ = mimetypes.guess_type(str(target))
             data = target.read_bytes()
+            if rel == "index.html":
+                data = data.replace(
+                    b"</head>",
+                    b'  <meta name="verigraph-backend" content="python" />\n</head>',
+                    1,
+                )
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", ctype or "application/octet-stream")
             self.send_header("Content-Length", str(len(data)))
