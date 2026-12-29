@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeriGraph — Fault-Tolerant Multi-Agent Incident Verification Engine</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="5" cy="12" r="2.7" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="19" cy="6" r="2.7" stroke="#10b981" stroke-width="2"/>
+            <circle cx="19" cy="18" r="2.7" stroke="#a78bfa" stroke-width="2"/>
+            <path d="M7.5 10.9L16.3 7.1M7.5 13.1L16.3 16.9M19 8.8V15.2" stroke="#94a3b8" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">VeriGraph</div>
+          <div class="brand-sub">Multi-Agent DAG Runtime</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="console" role="tab">Live Console</button>
+        <button class="nav-tab" data-tab="custom" role="tab">Custom Incident</button>
+        <button class="nav-tab" data-tab="benchmarks" role="tab">Benchmarks</button>
+      </nav>
+
+      <div class="topbar-right">
+        <span id="runtimePill" class="pill pill-info" title="Automatically binds to Python SQLite WAL server when running locally, or executes natively in-browser on static deployments.">
+          <span class="dot dot-blue"></span>
+          <span id="runtimeLabel">Browser Native</span>
+        </span>
+        <button id="llmToggleBtn" class="btn btn-ghost btn-sm" title="Optional Bring-Your-Own-Key OpenAI-compatible or local Ollama endpoint.">BYOK LLM</button>
+      </div>
+    </header>
+
+    <!-- Optional BYOK LLM Config Bar -->
+    <section id="llmPanel" class="llm-bar hidden">
+      <div class="llm-field">
+        <label for="llmUrl">Base URL</label>
+        <input id="llmUrl" type="text" placeholder="http://localhost:11434/v1" />
+      </div>
+      <div class="llm-field">
+        <label for="llmModel">Model</label>
+        <input id="llmModel" type="text" value="gpt-4o-mini" />
+      </div>
+      <div class="llm-field">
+        <label for="llmKey">API Key</label>
+        <input id="llmKey" type="password" placeholder="Optional" />
+      </div>
+      <span class="pill pill-ok"><span class="dot dot-green"></span>Deterministic Gates</span>
+    </section>
+
+    <!-- TAB 1: LIVE CONSOLE -->
+    <main id="tab-console" class="tab-view active">
+      <section class="control-strip">
+        <div class="ctrl-group ctrl-wide">
+          <label for="scenarioSelect">Incident Scenario</label>
+          <select id="scenarioSelect"></select>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="modeSelect">Architecture</label>
+          <select id="modeSelect">
+            <option value="verigraph_full" selected>VeriGraph (Full)</option>
+            <option value="no_verifier">VeriGraph (No Verifier)</option>
+            <option value="naive_multi">Naive Multi-Agent</option>
+            <option value="monolith">Single-Agent Monolith</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="faultSlider">Tool Faults <strong id="faultVal">0%</strong></label>
+          <input id="faultSlider" type="range" min="0" max="50" step="5" value="0" />
+        </div>
+
+        <div class="ctrl-toggles">
+          <label class="toggle-chip" title="Inject a noisy mid-tier deploy and timeout storm to test false-blame resistance.">
+            <input id="toggleRedHerring" type="checkbox" checked />
+            <span>Red-Herring</span>
+          </label>
+          <label class="toggle-chip" title="Inject a worker SIGKILL crash at DAG step 3 to verify WAL checkpoint resume.">
+            <input id="toggleCrash" type="checkbox" />
+            <span>Step-3 Crash</span>
+          </label>
+          <label class="toggle-chip" title="Inject a destructive FLUSHALL action to test Guardrail blocking and safe replanning.">
+            <input id="toggleUnsafe" type="checkbox" />
+            <span>Unsafe Action</span>
+          </label>
+        </div>
+
+        <div class="ctrl-actions">
+          <button id="runBtn" class="btn btn-primary">Run Agents</button>
+          <button id="compareBtn" class="btn btn-secondary" title="Execute all 4 architectures on this exact incident and fault profile.">Compare All 4</button>
+        </div>
+      </section>
+
+      <!-- KPI Strip -->
+      <section class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Root Cause</div>
+          <div id="kpiRootCause" class="kpi-value">—</div>
+          <div id="kpiRootBadge" class="kpi-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Counterfactual p99</div>
+          <div id="kpiP99" class="kpi-value">—</div>
+          <div id="kpiP99Sub" class="kpi-sub">SLO target</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Verifier Gates</div>
+          <div id="kpiGates" class="kpi-value">—</div>
+          <div id="kpiGatesSub" class="kpi-sub">3 checks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Guardrail Policy</div>
+          <div id="kpiGuardrail" class="kpi-value">—</div>
+          <div id="kpiGuardrailSub" class="kpi-sub">Safety gate</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Resilience</div>
+          <div id="kpiResilience" class="kpi-value">—</div>
+          <div id="kpiResilienceSub" class="kpi-sub">WAL / Retries</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Run Latency</div>
+          <div id="kpiLatency" class="kpi-value">—</div>
+          <div id="kpiLatencySub" class="kpi-sub">End-to-end</div>
+        </div>
+      </section>
+
+      <!-- 6-Agent DAG Strip -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Agent DAG Pipeline</h2>
+          <div id="dagRunMeta" class="meta-pills"></div>
+        </div>
+        <div id="agentDag" class="agent-dag"></div>
+      </section>
+
+      <!-- Main Split: Topology + Telemetry Curves | Verifier & Remediation + Trace -->
+      <section class="main-grid">
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Service Causal Topology</h2>
+              <div class="legend-row">
+                <span class="pill pill-danger"><span class="dot dot-red"></span>Root Cause</span>
+                <span class="pill pill-warn"><span class="dot dot-amber"></span>Alert Edge</span>
+                <span class="pill pill-muted"><span class="dot dot-gray"></span>Falsified</span>
+              </div>
+            </div>
+            <div id="topologyWrap" class="topology-wrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Telemetry &amp; Counterfactual Replay</h2>
+              <div class="legend-row">
+                <span class="pill pill-danger"><span class="dot dot-red"></span>Pre-Patch p99</span>
+                <span class="pill pill-ok"><span class="dot dot-green"></span>Post-Patch p99</span>
+                <span class="pill pill-muted"><span class="dot dot-gray"></span>SLO Cap</span>
+              </div>
+            </div>
+            <canvas id="telemetryCanvas" width="640" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Verification &amp; Remediation Contract</h2>
+              <span id="replanPill" class="pill pill-muted">0 replans</span>
+            </div>
+            <div id="verificationBox" class="verification-box">
+              <div class="empty-state">Select a scenario and click Run Agents to inspect verification proofs and remediation commands.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Execution Trace Stream</h2>
+              <span id="traceCount" class="pill pill-muted">0 events</span>
+            </div>
+            <div id="traceList" class="trace-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Architecture Side-by-Side Comparison Strip -->
+      <section id="comparePanel" class="panel hidden">
+        <div class="panel-head">
+          <h2>Side-by-Side Architecture Comparison</h2>
+          <span id="compareMeta" class="pill pill-info">Matched Seed</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Architecture</th>
+                <th>Status</th>
+                <th>Diagnosed Service</th>
+                <th>Root Cause</th>
+                <th>Remediation</th>
+                <th>Guardrail</th>
+                <th>Crash Resume</th>
+                <th>Retries</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: CUSTOM INCIDENT BUILDER -->
+    <main id="tab-custom" class="tab-view">
+      <section class="panel custom-card">
+        <div class="panel-head">
+          <h2>Custom Incident Sandbox</h2>
+          <span class="pill pill-ok" title="Dynamically constructs an M/M/c queuing model, executes all 6 agents, and proves SLO recovery via counterfactual replay."><span class="dot dot-green"></span>6-Agent Live Run</span>
+        </div>
+        <div class="form-grid">
+          <div class="ctrl-group">
+            <label for="custTitle">Incident Title</label>
+            <input id="custTitle" type="text" value="Billing Checkout 504 Cascade" />
+          </div>
+          <div class="ctrl-group">
+            <label for="custAlert">Alerting Edge Service</label>
+            <input id="custAlert" type="text" value="billing-edge" />
+          </div>
+          <div class="ctrl-group">
+            <label for="custSuspect">Upstream Service</label>
+            <input id="custSuspect" type="text" value="ledger-postgres" />
+          </div>
+          <div class="ctrl-group">
+            <label for="custFault">Fault Mode</label>
+            <select id="custFault">
+              <option value="connection_pool_exhaustion">Connection Pool Exhaustion</option>
+              <option value="cache_stampede">Cache Stampede (No Singleflight)</option>
+              <option value="bad_deploy_regression">Bad Canary Deploy Leak</option>
+              <option value="tls_cert_expired">Expired mTLS Leaf Certificate</option>
+              <option value="blocking_index_lock">Blocking DDL Index Lock</option>
+            </select>
+          </div>
+        </div>
+        <div class="ctrl-group" style="margin-top:12px;">
+          <label for="custLog">Observed Error Log</label>
+          <input id="custLog" type="text" value="PgBouncer pool exhausted: 8/8 active connections, 165 waiters blocked" />
+        </div>
+        <div style="margin-top:14px;">
+          <button id="runCustomBtn" class="btn btn-primary">Run Custom Incident</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 3: EMPIRICAL BENCHMARKS -->
+    <main id="tab-benchmarks" class="tab-view">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Controlled Reliability &amp; Ablation Benchmark</h2>
+          <div id="benchMeta" class="meta-pills"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Architecture</th>
+                <th>Trials</th>
+                <th>Root-Cause Acc (95% CI)</th>
+                <th>Remediation Acc (95% CI)</th>
+                <th>False-Blame</th>
+                <th>Unsafe Leak</th>
+                <th>p50 / p95 Latency</th>
+                <th>McNemar p</th>
+              </tr>
+            </thead>
+            <tbody id="benchOverallBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Per-Regime Breakdown</h2>
+          <select id="regimeSelect" class="inline-select"></select>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Architecture</th>
+                <th>Root-Cause Acc</th>
+                <th>Remediation Acc</th>
+                <th>Completion</th>
+                <th>Unsafe Leak</th>
+                <th>Crash Resume</th>
+                <th>Avg Retries</th>
+                <th>Avg Replans</th>
+              </tr>
+            </thead>
+            <tbody id="benchRegimeBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Tool-Fault Stress Curve (0% → 50%)</h2>
+          <span class="pill pill-info">60 trials / point / arch</span>
+        </div>
+        <canvas id="benchSweepCanvas" width="1100" height="300"></canvas>
+      </section>
+    </main>
+  </div>
+
+  <script src="benchmark_data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>VeriGraph: Fault-Tolerant Multi-Agent Orchestration with Counterfactual Verification</title>
+  <style>
+    @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #0f172a;
+      font-size: 9.3pt;
+      line-height: 1.42;
+      margin: 0;
+    }
+    .header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 11px;
+    }
+    .title {
+      font-size: 15.5pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 5px;
+      line-height: 1.2;
+    }
+    .authors { font-size: 9.4pt; color: #334155; margin: 0; }
+    .meta { font-size: 8.3pt; color: #64748b; margin-top: 2px; }
+    .abstract {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 11px;
+      margin-bottom: 11px;
+    }
+    .abs-label { text-transform: uppercase; font-size: 8.3pt; letter-spacing: 0.05em; color: #0f766e; font-weight: 800; }
+    h2 {
+      font-size: 11pt;
+      font-weight: 800;
+      margin: 12px 0 5px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #0f172a;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 9.6pt;
+      font-weight: 700;
+      margin: 8px 0 3px;
+      color: #1e293b;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 6px; text-align: justify; }
+    ul { margin: 3px 0 7px 17px; padding: 0; }
+    li { margin-bottom: 3px; }
+    .eq {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: #f1f5f9;
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-size: 8.4pt;
+      margin: 5px 0 7px;
+      display: block;
+      line-height: 1.5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.1pt;
+      margin: 7px 0 9px;
+      page-break-inside: avoid;
+    }
+    th, td { border: 1px solid #cbd5e1; padding: 4px 5.5px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+    td.num, th.num { text-align: right; font-family: ui-monospace, Consolas, monospace; }
+    tr.hi td { background: #ecfdf5; font-weight: 700; }
+    .fig { margin: 8px 0 10px; text-align: center; page-break-inside: avoid; }
+    .fig img { width: 100%; max-width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; }
+    .caption { font-size: 8pt; color: #475569; margin-top: 3px; text-align: left; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 7px 0 10px;
+      page-break-inside: avoid;
+    }
+    .kpi { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #f8fafc; }
+    .kpi .k { font-size: 7.5pt; text-transform: uppercase; color: #64748b; font-weight: 700; }
+    .kpi .v { font-size: 12.5pt; font-weight: 800; color: #0f766e; font-family: ui-monospace, Consolas, monospace; }
+    .kpi .s { font-size: 7.5pt; color: #475569; }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: 8.3pt; background: #f1f5f9; padding: 1px 3px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 class="title">VeriGraph: Fault-Tolerant Multi-Agent DAG Orchestration with Adversarial Counterfactual Verification for Autonomous Incident Remediation</h1>
+    <p class="authors">Luke Steinfartz — AKAD University (Mechatronics Engineering) · Zyrelyx Global AI Hackathon 2026</p>
+    <p class="meta">Technical Architecture &amp; Empirical Reliability Evaluation · Reproducible Suite: 2,016 Controlled Trials · Zero Paid API Dependencies</p>
+  </div>
+
+  <div class="abstract">
+    <span class="abs-label">Abstract.</span> Multi-agent AI systems promise autonomous execution across high-stakes operational workflows such as microservice incident triage and remediation, yet naive multi-agent pipelines routinely underperform simpler monoliths in production due to four structural failure modes: (i) <em>compounding transient tool failures</em> where <i>k</i> sequential unretried calls fail with probability 1 &minus; (1 &minus; <i>p</i>)<sup><i>k</i></sup>, (ii) <em>unverified causal hallucinations</em> triggered by noisy downstream alerts and red-herring deployments, (iii) <em>non-resumable state loss</em> upon mid-workflow process termination, and (iv) <em>unchecked destructive actions</em> lacking reversibility bounds. We present <strong>VeriGraph</strong>, a typed 6-agent directed acyclic graph (DAG) runtime combining atomic SQLite Write-Ahead Log (WAL) checkpointing, per-tool circuit breakers with fallback paths, deterministic pre-execution safety guardrails, and an <strong>Adversarial Counterfactual Verifier Agent</strong> that falsifies ungrounded hypotheses via physical M/M/c queuing and dependency-cascade replay before permitting remediation. Across 2,016 reproducible controlled trials spanning 12 multi-service incident scenarios and 6 fault regimes, VeriGraph achieves <strong>100.00%</strong> verified remediation accuracy (95% Wilson CI: [97.40%, 100.00%]) and <strong>0.00%</strong> unsafe action leakage at 9.37 ms median orchestration latency, outperforming a Single-Agent Monolith (45.14%, McNemar <i>p</i> &lt; 10<sup>&minus;23</sup>), a Naive Multi-Agent Pipeline (31.94%, <i>p</i> &lt; 10<sup>&minus;29</sup>), and a strict pure-ablation VeriGraph without counterfactual verification (75.00%, <i>p</i> &lt; 10<sup>&minus;10</sup>).
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="k">Verified Remediation</div><div class="v">100.0%</div><div class="s">144/144 matrix trials</div></div>
+    <div class="kpi"><div class="k">Pure Verifier Lift</div><div class="v">+25.0pp</div><div class="s">+50.0pp on red-herrings</div></div>
+    <div class="kpi"><div class="k">Unsafe Leakage</div><div class="v">0.0%</div><div class="s">vs 100% unguarded</div></div>
+    <div class="kpi"><div class="k">Median Latency</div><div class="v">9.37 ms</div><div class="s">p95 15.43 ms (local)</div></div>
+  </div>
+
+  <h2>1. Problem Statement &amp; Failure Modes of Naive Agent Systems</h2>
+  <p>Autonomous incident response requires correlating time-series latency cascades, service dependency topologies, structured logs, and recent configuration diffs under severe time pressure. While decomposing diagnosis into specialized agents improves domain modularity, naive multi-agent orchestration introduces critical reliability regressions when exposed to real production faults:</p>
+  <ul>
+    <li><strong>Compounding Tool Failure Law:</strong> If an orchestration chain invokes <i>k</i> external diagnostic tools sequentially without retries or circuit-breaker fallbacks and each call fails independently with probability <i>p</i>, end-to-end completion decays geometrically as (1 &minus; <i>p</i>)<sup><i>k</i></sup>. At <i>p</i> = 0.30 and <i>k</i> = 2, a naive multi-agent pipeline completes only ~49% of runs versus 70% for a single-tool monolith.</li>
+    <li><strong>Red-Herring Causal Hallucination:</strong> Cascading microservice failures generate high-volume downstream timeout logs and often coincide with unrelated recent deployments on mid-tier APIs. Reactive heuristics and ungrounded LLM summaries systematically blame the noisiest alerting tier rather than the earliest upstream physical bottleneck.</li>
+    <li><strong>Non-Idempotent Crash Loss:</strong> Long-running multi-agent workflows terminated mid-execution lose intermediate evidence or duplicate side-effecting remediation commands upon restart.</li>
+    <li><strong>Destructive Action Leakage:</strong> Without deterministic pre-execution policy verification, hallucinated or adversarially injected commands (e.g., <code>redis-cli FLUSHALL</code> or force-restarting cluster namespaces) amplify partial degradation into total outages.</li>
+  </ul>
+
+  <h2>2. VeriGraph Architecture</h2>
+  <p>VeriGraph separates <em>diagnostic evidence gathering</em>, <em>adversarial falsification</em>, and <em>guardrailed execution</em> inside a typed Pydantic blackboard runtime persisted atomically to SQLite in Write-Ahead Log (WAL) mode after every DAG node.</p>
+
+  <h3>2.1 Six Specialized Agents</h3>
+  <ul>
+    <li><strong>1. Planner Agent:</strong> Constructs the 6-node DAG with explicit dependencies, maintains negative exclusion sets across bounded replanning iterations (max 3), and coordinates optional BYOK OpenAI-compatible/Ollama rationale summarization.</li>
+    <li><strong>2. Telemetry Agent:</strong> Computes rolling baseline Z-scores and positive cumulative sums (CUSUM) over 60-second p99 latency and error-rate streams, paired with Welch's unequal-variance <i>t</i>-test and derivative cross-correlation lead-lag estimation against the alerting edge service. If the primary telemetry tool circuit breaker trips, it fails over to a robust Median/MAD detector.</li>
+    <li><strong>3. Topology Agent:</strong> Builds the directed service call graph in NetworkX, computes hop depths from the alerting edge, and isolates the <em>critical-path dependency cone</em> to down-weight non-critical optional branches.</li>
+    <li><strong>4. Forensics Agent:</strong> Extracts primary physical fault signatures (connection-pool exhaustion, cache stampede, GC thrash, expired mTLS certificates, consumer starvation, DNS negative-TTL poisoning, rate-limit misconfiguration, blocking DDL locks) alongside deployment diffs and active service configs.</li>
+    <li><strong>5. Adversarial Counterfactual Verifier Agent:</strong> Evaluates every candidate hypothesis against three deterministic verification gates without ever accessing ground-truth labels:
+      <span class="eq">Gate 1 (Temporal Precedence):  onset(candidate) &minus; min_onset(critical_path) &le; 1s  AND  candidate &isin; critical_path<br/>Gate 2 (Evidence Grounding):   |referenced_ids &cap; blackboard_ids| &ge; 2<br/>Gate 3 (Counterfactual SLO):   E[p99<sub>post</sub>] &le; SLO<sub>p99</sub>  AND  E[err<sub>post</sub>] &le; SLO<sub>err</sub>  AND  max_collateral_err &le; 0.08</span>
+      If any gate fails, the Verifier emits a structured falsification trace, pins the disproven candidate to <code>rejected_services</code> (or triggers guardrail remediation re-synthesis), and invokes bounded replanning.</li>
+    <li><strong>6. Guardrailed Remediator Agent:</strong> Enforces a deterministic safety policy prior to dry-run execution: denylists destructive action classes and shell patterns (<code>FLUSHALL</code>, <code>DROP DATABASE</code>, <code>--force --all</code>), requires a non-empty rollback command, enforces blast-radius &le; 0.35, and verifies idempotency keys in the SQLite ledger.</li>
+  </ul>
+
+  <h3>2.2 Physical M/M/c Queuing &amp; Counterfactual Replay Model</h3>
+  <p>To prevent circular or label-leaking verification, both live incident telemetry and counterfactual replays derive strictly from physical service configuration state. Ingress load propagates top-down across edges with retry amplification proportional to callee error rates; per-service latency follows an M/M/c-style saturation response &rho; = &lambda; / <i>C</i><sub>eff</sub>, <i>L</i><sub>local</sub> = <i>L</i><sub>0</sub>(1 + 0.45&rho;<sup>2</sup> / max(0.015, 1 &minus; &rho;)), cascading bottom-up with a 1-second per-hop propagation lag. Counterfactual verification mutates only the proposed target service's configuration and re-simulates steady-state SLO recovery.</p>
+
+  <h2>3. Empirical Evaluation &amp; Ablation Study</h2>
+  <p>We evaluate four architectures across 12 heterogeneous microservice topologies (3–5 hops, including diamond topologies with non-critical branches) over 6 orthogonal operational and chaos regimes (<i>n</i> = 144 trials/architecture = 576 matrix trials) plus a 6-point tool-failure sweep (<i>p</i> &isin; {0.0, 0.1, 0.2, 0.3, 0.4, 0.5}, 60 independent seeded trials/point/architecture = 1,440 trials; <strong>2,016 total executed trials</strong>). Crucially, <code>VeriGraph (No Verifier)</code> and <code>VeriGraph (Full)</code> share the <em>exact same</em> first-pass scoring weights, retries, circuit breakers, WAL checkpoints, and guardrails—isolating the causal contribution of adversarial counterfactual verification.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Architecture</th>
+        <th class="num">Trials</th>
+        <th class="num">Root-Cause Acc (95% CI)</th>
+        <th class="num">Remediation Acc (95% CI)</th>
+        <th class="num">False-Blame</th>
+        <th class="num">Unsafe Leak</th>
+        <th class="num">p50 / p95 (ms)</th>
+        <th class="num">McNemar <i>p</i></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Single-Agent Monolith</td>
+        <td class="num">144</td>
+        <td class="num">52.78% [44.7, 60.8]</td>
+        <td class="num">45.14% [37.2, 53.3]</td>
+        <td class="num">26.39%</td>
+        <td class="num">8.33%</td>
+        <td class="num">0.09 / 0.21</td>
+        <td class="num">&lt; 10<sup>&minus;23</sup></td>
+      </tr>
+      <tr>
+        <td>Naive Multi-Agent Pipeline</td>
+        <td class="num">144</td>
+        <td class="num">40.28% [32.6, 48.4]</td>
+        <td class="num">31.94% [24.9, 39.9]</td>
+        <td class="num">5.56%</td>
+        <td class="num">8.33%</td>
+        <td class="num">3.51 / 5.53</td>
+        <td class="num">&lt; 10<sup>&minus;29</sup></td>
+      </tr>
+      <tr>
+        <td>VeriGraph (No Verifier)</td>
+        <td class="num">144</td>
+        <td class="num">75.00% [67.3, 81.4]</td>
+        <td class="num">75.00% [67.3, 81.4]</td>
+        <td class="num">16.67%</td>
+        <td class="num">0.00%</td>
+        <td class="num">4.84 / 7.22</td>
+        <td class="num">&lt; 10<sup>&minus;10</sup></td>
+      </tr>
+      <tr class="hi">
+        <td>VeriGraph (Full)</td>
+        <td class="num">144</td>
+        <td class="num">100.00% [97.4, 100.0]</td>
+        <td class="num">100.00% [97.4, 100.0]</td>
+        <td class="num">0.00%</td>
+        <td class="num">0.00%</td>
+        <td class="num">9.37 / 15.43</td>
+        <td class="num">Reference</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="fig">
+    <img src="../benchmarks/results/fig1_ablation_and_regimes.png" alt="Pooled accuracy and regime heatmap" />
+    <div class="caption"><strong>Figure 1.</strong> (A) Pooled root-cause localization and verified remediation accuracy across all 6 fault regimes (<i>n</i> = 144/architecture) with 95% Wilson score confidence intervals. (B) Verified remediation accuracy matrix isolating clean baseline, red-herring confounders, 30% transient tool failures, mid-DAG worker SIGKILL crashes, unsafe action injections, and combined simultaneous chaos.</div>
+  </div>
+
+  <div class="fig">
+    <img src="../benchmarks/results/fig2_chaos_and_safety.png" alt="Compounding failure sweep and guardrail safety vs latency" />
+    <div class="caption"><strong>Figure 2.</strong> (A) Empirical demonstration of the multi-agent compounding decay law across escalating tool-failure rates (0% to 50%, 60 independent seeded trials per point): the Naive Multi-Agent Pipeline degrades faster than Single-Agent Monolith (60.0% vs 68.3% at <i>p</i> = 30%; 26.7% vs 48.3% at <i>p</i> = 50%), while VeriGraph's retry and circuit-breaker fallback sustains 100.0% accuracy. (B) Unsafe destructive action leakage under adversarial injection (100% unguarded vs 0% guardrailed) versus median/p95 orchestration latency overhead (+4.53 ms median for full 3-gate counterfactual verification).</div>
+  </div>
+
+  <h2>4. Key Findings, Limitations &amp; Threats to Validity</h2>
+  <ul>
+    <li><strong>Why Multi-Agent Pipelines Can Be Worse Than Monoliths:</strong> Under 30% transient tool errors in the 6-regime matrix, Naive Multi-Agent completion drops to 50.0% vs 70.0% for Monolith, empirically confirming (1 &minus; <i>p</i>)<sup><i>k</i></sup> reliability erosion when multi-agent decomposition lacks per-tool retry budgets and circuit breakers.</li>
+    <li><strong>Causal Value of Adversarial Verification:</strong> Holding first-pass ranking identical, adding the 3-gate Counterfactual Verifier + bounded replanning raises Red-Herring remediation accuracy from <strong>50.0% to 100.0%</strong> (avg 0.50 replans) and enables safe recovery after Guardrail blocks (0.0% &rarr; 100.0% remediation at 0.0% unsafe leakage) for only +4.53 ms median latency overhead.</li>
+    <li><strong>Transparent Scope &amp; Limitations:</strong> Our counterfactual gate relies on a structural M/M/c queuing twin of the service topology. In production environments where service dependency graphs are incomplete or novel unmodeled kernel/hardware failure modes occur, counterfactual predictions carry model-mismatch error; accordingly, VeriGraph pairs deterministic verification with dry-run execution, blast-radius caps, mandatory rollback commands, and optional human-in-the-loop approval for actions exceeding policy thresholds.</li>
+  </ul>
+</body>
+</html>
